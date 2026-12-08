@@ -9,6 +9,7 @@ import PanelAdmin from "./components/PanelAdmin";
 import ServiciosAdmin from "./components/ServiciosAdmin";
 
 import "./App.css";
+import logo from "./imagenes/logo.png";
 
 const API_URL = "http://localhost:3000/api";
 
@@ -42,7 +43,7 @@ function App() {
   return (
     <div className="app">
       <header className="encabezado">
-        <h1>Andi Cárdenas</h1>
+                <img src={logo} alt="Andi Cárdenas" className="logo" />
         <p className="subtitulo">Amor y cuidado por tus uñas</p>
       </header>
 

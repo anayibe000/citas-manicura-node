@@ -22,7 +22,7 @@ h1 {
 }
 
 .subtitulo {
-  color: #E8A0B4;
+  color: #B94F6B;
   font-style: italic;
 }
 
@@ -218,3 +218,37 @@ button:disabled {
   border: 1px solid #E8A0B4;
   border-radius: 6px;
 }
+.logo {
+  width: 200px;
+  max-width: 60%;
+  display: block;
+  margin: 0 auto;
+}
+/* Fondo con la foto de Canva */
+body {
+  background: url("./imagenes/fondo.png") center / cover no-repeat fixed;
+  background-color: #F598A8;
+}
+
+.app {
+  background: transparent;
+}
+
+/* Cuadros blancos semitransparentes, como en el diseño de Canva */
+.formulario,
+.confirmacion,
+.inicio,
+.tabla-contenedor {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  padding: 24px;
+}
+.boton-ver {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  margin-left: 8px;
+}
+.boton-entrar {
+  margin-top: 10px;
+}
+

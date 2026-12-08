@@ -3,6 +3,7 @@ import { useState } from "react";
 function LoginAdmin({ apiUrl, onLogin }) {
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
+  const [verClave, setVerClave] = useState(false); // NUEVO: mostrar u ocultar la contraseña
   const [error, setError] = useState("");
 
   const enviar = async (e) => {
@@ -29,15 +30,29 @@ function LoginAdmin({ apiUrl, onLogin }) {
     <form className="formulario" onSubmit={enviar}>
       <h2>Ingreso de la administradora</h2>
 
-      <label>Usuario</label>
-      <input value={usuario} onChange={(e) => setUsuario(e.target.value)} required />
+      <div>
+        <label>Usuario</label>
+        <input value={usuario} onChange={(e) => setUsuario(e.target.value)} required />
+      </div>
 
-      <label>Contraseña</label>
-      <input type="password" value={contrasena} onChange={(e) => setContrasena(e.target.value)} required />
+      <div>
+        <label>Contraseña</label>
+        <input
+          type={verClave ? "text" : "password"}
+          value={contrasena}
+          onChange={(e) => setContrasena(e.target.value)}
+          required
+        />
+                <button type="button" className="boton-ver" onClick={() => setVerClave(!verClave)}>
+          {verClave ? "Ocultar" : "Ver"}
+        </button>
+      </div>
 
       {error && <p className="error">{error}</p>}
 
-      <button type="submit">Entrar</button>
+      <div>
+                  <button type="submit" className="boton-entrar">Entrar</button>
+      </div>
     </form>
   );
 }
