@@ -2,7 +2,7 @@ const conexion = require('../database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-const SECRETO = process.env.JWT_SECRET || 'secreto_andi_cardenas';
+const SECRETO = process.env.JWT_SECRET;
 
 const adminCtrl = {};
 

@@ -33,6 +33,19 @@ Proyecto productivo – Técnico en Programación de Software, SENA (ficha 32360
 
 ### 2. Backend (puerto 3000)
 ```
+Antes de arrancar, crear dentro de la carpeta `backend` un archivo llamado `.env` con esta línea (el secreto es una palabra larga inventada, que no se comparte):
+
+```
+JWT_SECRET=escriba_aqui_un_secreto_largo
+```
+
+Para generar un secreto seguro se puede usar:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+El archivo `.env` no se sube a GitHub (está en `.gitignore`).
 cd backend
 npm install
 node crear_admin.js usuario contraseña

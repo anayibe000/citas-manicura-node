@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const SECRETO = process.env.JWT_SECRET || 'secreto_andi_cardenas';
+const SECRETO = process.env.JWT_SECRET;
 
 const verificarToken = (req, res, next) => {
   const encabezado = req.headers.authorization;
