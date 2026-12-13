@@ -49,7 +49,7 @@ citaCtrl.crearCita = async (req, res) => {
       valorTotal += Number(retiros[0].valor);
     }
 
-    // 5. NUEVO: revisar que el horario no se cruce con otra cita
+    // 5. Revisar que el horario no se cruce con otra cita
     // Se busca una cita del mismo día (que no esté cancelada) que empiece
     // antes de que termine la nueva y termine después de que empiece la nueva.
     const [cruces] = await conexion.query(
@@ -140,6 +140,37 @@ citaCtrl.cambiarEstado = async (req, res) => {
   }
 
   try {
+    // NUEVO: si la cita se activa (pendiente o confirmada), revisar que su horario siga libre
+    if (estado !== 'cancelada') {
+      const [filas] = await conexion.query(
+        `SELECT c.fecha, c.hora, COALESCE(c.tiempo_total_minutos, s.tiempo_estimado_minutos) AS minutos
+         FROM citas c
+         JOIN servicios s ON c.id_servicio = s.id_servicio
+         WHERE c.id_cita = ?`,
+        [id]
+      );
+      if (filas.length === 0) {
+        return res.status(404).json({ message: 'La cita no existe' });
+      }
+      const { fecha, hora, minutos } = filas[0];
+
+      // La misma revisión de cruce que al agendar, sin comparar la cita consigo misma
+      const [cruces] = await conexion.query(
+        `SELECT c.id_cita
+         FROM citas c
+         JOIN servicios s ON c.id_servicio = s.id_servicio
+         WHERE c.fecha = ?
+           AND c.estado <> 'cancelada'
+           AND c.id_cita <> ?
+           AND c.hora < ADDTIME(?, SEC_TO_TIME(? * 60))
+           AND ADDTIME(c.hora, SEC_TO_TIME(COALESCE(c.tiempo_total_minutos, s.tiempo_estimado_minutos) * 60)) > ?`,
+        [fecha, id, hora, minutos, hora]
+      );
+      if (cruces.length > 0) {
+        return res.status(409).json({ message: 'No se puede activar: ese horario ya lo ocupa otra cita' });
+      }
+    }
+
     const [resultado] = await conexion.query(
       'UPDATE citas SET estado = ? WHERE id_cita = ?',
       [estado, id]
@@ -172,4 +203,5 @@ citaCtrl.eliminarCita = async (req, res) => {
     res.status(500).json({ message: 'Error al eliminar la cita' });
   }
 };
+
 module.exports = citaCtrl;
