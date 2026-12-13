@@ -6,6 +6,8 @@ function PanelAdmin({ apiUrl, token }) {
   const [mensaje, setMensaje] = useState("");
   const [citaAEliminar, setCitaAEliminar] = useState(null); // la cita que se va a borrar
 
+  const SIN_CONEXION = "No se pudo conectar con el servidor. Revisa que esté encendido.";
+
   // Al abrir el panel, pedir las citas mostrando el token
   useEffect(() => {
     fetch(`${apiUrl}/citas`, {
@@ -16,43 +18,53 @@ function PanelAdmin({ apiUrl, token }) {
         if (!res.ok) throw new Error(data.message);
         setCitas(data);
       })
-      .catch((err) => setError(err.message));
+      .catch((err) =>
+        setError(err.message === "Failed to fetch" ? SIN_CONEXION : err.message)
+      );
   }, [apiUrl, token]);
 
   // Cambiar el estado de una cita (pendiente, confirmada o cancelada)
   const cambiarEstado = async (id, estado) => {
-    const res = await fetch(`${apiUrl}/citas/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ estado }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMensaje(data.message);
-      return;
+    try {
+      const res = await fetch(`${apiUrl}/citas/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ estado }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMensaje(data.message);
+        return;
+      }
+      setCitas(citas.map((c) => (c.id_cita === id ? { ...c, estado } : c)));
+      setMensaje("Estado actualizado");
+    } catch (err) {
+      setMensaje(SIN_CONEXION);
     }
-    setCitas(citas.map((c) => (c.id_cita === id ? { ...c, estado } : c)));
-    setMensaje("Estado actualizado");
   };
 
   // Eliminar la cita escogida, después de que Andi confirma
   const eliminar = async () => {
     const id = citaAEliminar.id_cita;
     setCitaAEliminar(null);
-    const res = await fetch(`${apiUrl}/citas/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMensaje(data.message);
-      return;
+    try {
+      const res = await fetch(`${apiUrl}/citas/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMensaje(data.message);
+        return;
+      }
+      setCitas(citas.filter((c) => c.id_cita !== id));
+      setMensaje("Cita eliminada");
+    } catch (err) {
+      setMensaje(SIN_CONEXION);
     }
-    setCitas(citas.filter((c) => c.id_cita !== id));
-    setMensaje("Cita eliminada");
   };
 
   if (error) return <p className="error">{error}</p>;

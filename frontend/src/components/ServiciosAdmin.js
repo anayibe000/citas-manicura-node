@@ -21,21 +21,24 @@ function ServiciosAdmin({ apiUrl, token }) {
 
   // Al darle "Guardar", mandar el cambio al backend con el token
   const guardar = async (servicio) => {
-    const res = await fetch(`${apiUrl}/servicios/${servicio.id_servicio}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        valor: Number(servicio.valor),
-        tiempo_estimado_minutos: Number(servicio.tiempo_estimado_minutos),
-      }),
-    });
-    const data = await res.json();
-    setMensaje(res.ok ? `${servicio.nombre}: ${data.message}` : data.message);
+    try {
+      const res = await fetch(`${apiUrl}/servicios/${servicio.id_servicio}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          valor: Number(servicio.valor),
+          tiempo_estimado_minutos: Number(servicio.tiempo_estimado_minutos),
+        }),
+      });
+      const data = await res.json();
+      setMensaje(res.ok ? `${servicio.nombre}: ${data.message}` : data.message);
+    } catch (err) {
+      setMensaje("No se pudo conectar con el servidor. Revisa que esté encendido.");
+    }
   };
-
   return (
     <div className="tabla-contenedor">
       <h2>Precios y tiempos</h2>
