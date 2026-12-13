@@ -21,13 +21,16 @@ function App() {
   const [citaConfirmada, setCitaConfirmada] = useState(null);
   const [token, setToken] = useState(null); // NUEVO: la "manilla" de la administradora
 
-  // Al abrir la página, pedirle los servicios al backend
-  useEffect(() => {
+  // Cada vez que cambia la pantalla, pedir los servicios al backend (precios siempre actualizados)
+    useEffect(() => {
     fetch(`${API_URL}/servicios`)
       .then((res) => res.json())
-      .then((data) => setServicios(data))
+      .then((data) => {
+        setServicios(data);
+        setError("");
+      })
       .catch(() => setError("No se pudieron cargar los servicios"));
-  }, []);
+  }, [pantalla]);
 
   const serviciosNormales = servicios.filter((s) => s.es_retiro === 0);
   const retiros = servicios.filter((s) => s.es_retiro === 1);
